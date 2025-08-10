@@ -1,5 +1,5 @@
-use bevy::reflect::{std_traits::ReflectDefault, Reflect, ReflectDeserialize, ReflectSerialize};
-use bevy::render::color::Color;
+use bevy::color::{Color, Hsla, Lcha};
+use bevy::reflect::{Reflect, ReflectDeserialize, ReflectSerialize, std_traits::ReflectDefault};
 use serde::{Deserialize, Serialize};
 
 /// A stand-in for [`Color`] that is easier to use in prototype files.
@@ -164,23 +164,13 @@ impl From<ProtoColor> for Color {
                 saturation,
                 lightness,
                 alpha,
-            } => Self::Hsla {
-                hue,
-                saturation,
-                lightness,
-                alpha,
-            },
+            } => Self::hsla(hue, saturation, lightness, alpha),
             ProtoColor::Lcha {
                 lightness,
                 chroma,
                 hue,
                 alpha,
-            } => Self::Lcha {
-                lightness,
-                chroma,
-                hue,
-                alpha,
-            },
+            } => Self::lcha(lightness, chroma, hue, alpha),
             ProtoColor::AliceBlue => Self::ALICE_BLUE,
             ProtoColor::AntiqueWhite => Self::ANTIQUE_WHITE,
             ProtoColor::Aquamarine => Self::AQUAMARINE,
@@ -248,23 +238,23 @@ impl From<Color> for ProtoColor {
                 blue,
                 alpha,
             },
-            Color::Hsla {
+            Color::Hsla(Hsla {
                 hue,
                 saturation,
                 lightness,
                 alpha,
-            } => Self::Hsla {
+            }) => Self::Hsla {
                 hue,
                 saturation,
                 lightness,
                 alpha,
             },
-            Color::Lcha {
+            Color::Lcha(Lcha {
                 lightness,
                 chroma,
                 hue,
                 alpha,
-            } => Self::Lcha {
+            }) => Self::Lcha {
                 lightness,
                 chroma,
                 hue,

@@ -15,7 +15,7 @@ use crate::tree::EntityTreeNode;
 #[derive(SystemParam)]
 pub struct ProtoCommands<'w, 's, T: Prototypical, C: Config<T>> {
     commands: Commands<'w, 's>,
-    #[system_param(ignore)]
+    // #[system_param(ignore)]
     _phantom: PhantomData<(T, C)>,
 }
 
@@ -273,8 +273,8 @@ impl<T: Prototypical, C: Config<T>> ProtoCommandData<T, C> {
 
                         #[cfg(feature = "auto_name")]
                         if let Some(mut entity) = context.entity_mut() {
-                            if is_apply && !entity.contains::<bevy::core::Name>() {
-                                entity.insert(bevy::core::Name::new(format!(
+                            if is_apply && !entity.contains::<bevy::ecs::name::Name>() {
+                                entity.insert(bevy::ecs::name::Name::new(format!(
                                     "{} (Prototype)",
                                     node.id()
                                 )));

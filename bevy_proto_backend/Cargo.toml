@@ -1,7 +1,7 @@
 [package]
 name = "bevy_proto_backend"
-version = "0.4.0"
-edition = "2021"
+version = "0.5.0"
+edition = "2024"
 authors = ["Gino Valente <gino.valente.code@gmail.com>"]
 description = "Backend crate for bevy_proto"
 repository = "https://github.com/MrGVSV/bevy_proto"
@@ -22,7 +22,7 @@ default = [
     "bevy_scene",
     "bevy_sprite",
     "bevy_text",
-    "bevy_ui"
+    "bevy_ui",
 ]
 
 # When enabled, entities will automatically use a prototype's ID as its `Name`
@@ -62,14 +62,14 @@ bevy_ui = [
 ]
 
 [dependencies]
-bevy_proto_derive = { version = "0.6", path = "../bevy_proto_derive" }
-bevy = { version = "0.11", default-features = false, features = ["bevy_asset"] }
+bevy_proto_derive = { version = "0.7", path = "../bevy_proto_derive" }
+bevy = { version = "0.16", default-features = false, features = ["bevy_asset"] }
 anyhow = "1.0"
 serde = "1.0"
-thiserror = "1.0"
+thiserror = "2.0"
 path-clean = "1.0"
-indexmap = "1.9"
+indexmap = "2.10"
 parking_lot = "0.12"
 
 [dev-dependencies]
-ron = "0.8"
+ron = "0.10"

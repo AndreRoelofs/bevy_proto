@@ -4,11 +4,11 @@ use std::marker::PhantomData;
 use std::sync::Arc;
 
 use crate::registration::params::RegistryParams;
-use bevy::asset::{Handle, HandleId};
+use bevy::asset::{Handle, StrongHandle};
 use bevy::prelude::Resource;
 
 use crate::assets::ProtoAssetEvent;
-use bevy::utils::{HashMap, HashSet};
+use bevy::platform::collections::{HashMap, HashSet};
 use parking_lot::RwLock;
 
 use crate::proto::{Config, ProtoError, Prototypical};
@@ -17,19 +17,19 @@ use crate::tree::{ProtoTree, ProtoTreeBuilder};
 /// Resource used to track load states, store mappings, and generate cached data.
 #[derive(Resource)]
 pub(crate) struct ProtoRegistry<T: Prototypical, C: Config<T>> {
-    ids: HashMap<HandleId, T::Id>,
+    ids: HashMap<StrongHandle, T::Id>,
     handles: HashMap<T::Id, Handle<T>>,
-    trees: HashMap<HandleId, ProtoTree<T>>,
+    trees: HashMap<StrongHandle, ProtoTree<T>>,
     /// This contains a mapping of a prototype to a set of prototypes that
     /// depend on it.
     ///
     /// We can use this information to perform selective re-computations
     /// when the prototype is modified.
-    dependents: HashMap<HandleId, HashSet<HandleId>>,
+    dependents: HashMap<StrongHandle, HashSet<StrongHandle>>,
     /// Tracks the prototypes currently being loaded.
     load_queue: Arc<RwLock<LoadQueue<T>>>,
     /// Set of prototypes that failed to be registered.
-    failed: HashSet<HandleId>,
+    failed: HashSet<StrongHandle>,
     _phantom: PhantomData<C>,
 }
 
@@ -110,20 +110,20 @@ impl<T: Prototypical, C: Config<T>> ProtoRegistry<T, C> {
         self.handles.contains_key(id)
     }
 
-    pub fn contains_handle<H: Into<HandleId>>(&self, handle: H) -> bool {
+    pub fn contains_handle<H: Into<StrongHandle>>(&self, handle: H) -> bool {
         self.ids.contains_key(&handle.into())
     }
 
-    pub fn contains_failed_handle<H: Into<HandleId>>(&self, handle: H) -> bool {
+    pub fn contains_failed_handle<H: Into<StrongHandle>>(&self, handle: H) -> bool {
         self.failed.contains(&handle.into())
     }
 
-    pub fn add_dependent<H: Into<HandleId>>(&mut self, dependent: H, dependency: H) {
+    pub fn add_dependent<H: Into<StrongHandle>>(&mut self, dependent: H, dependency: H) {
         let dependents = self.dependents.entry(dependent.into()).or_default();
         dependents.insert(dependency.into());
     }
 
-    pub fn insert_tree<H: Into<HandleId>>(
+    pub fn insert_tree<H: Into<StrongHandle>>(
         &mut self,
         handle: H,
         tree: ProtoTree<T>,
@@ -131,7 +131,7 @@ impl<T: Prototypical, C: Config<T>> ProtoRegistry<T, C> {
         self.trees.insert(handle.into(), tree)
     }
 
-    pub fn get_tree<H: Into<HandleId>>(&self, handle: H) -> Option<&ProtoTree<T>> {
+    pub fn get_tree<H: Into<StrongHandle>>(&self, handle: H) -> Option<&ProtoTree<T>> {
         self.trees.get(&handle.into())
     }
 
@@ -235,7 +235,7 @@ impl<T: Prototypical, C: Config<T>> Default for ProtoRegistry<T, C> {
 
 pub(crate) struct LoadQueue<T: Prototypical> {
     handles: HashMap<T::Id, Handle<T>>,
-    ids: HashMap<HandleId, T::Id>,
+    ids: HashMap<StrongHandle, T::Id>,
 }
 
 impl<T: Prototypical> LoadQueue<T> {
@@ -258,7 +258,7 @@ impl<T: Prototypical> LoadQueue<T> {
         self.handles.contains_key(id.borrow())
     }
 
-    pub fn is_queued_handle<I: Borrow<HandleId>>(&self, id: I) -> bool {
+    pub fn is_queued_handle<I: Borrow<StrongHandle>>(&self, id: I) -> bool {
         self.ids.contains_key(id.borrow())
     }
 }

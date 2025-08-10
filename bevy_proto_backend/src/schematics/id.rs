@@ -1,5 +1,5 @@
-use bevy::asset::HandleId;
-use bevy::utils::{AHasher, FixedState};
+use bevy::asset::StrongHandle;
+use bevy::platform::hash::{DefaultHasher, FixedState};
 use std::any::TypeId;
 use std::hash::{BuildHasher, Hash, Hasher};
 
@@ -15,9 +15,9 @@ use std::hash::{BuildHasher, Hash, Hasher};
 pub struct SchematicId(u64);
 
 impl SchematicId {
-    /// Creates a new [`SchematicId`] from the given [`HandleId`] of the prototype asset
+    /// Creates a new [`SchematicId`] from the given [`StrongHandle`] of the prototype asset
     /// and the [`TypeId`] of the schematic itself.
-    pub(crate) fn new(proto: HandleId, schematic: TypeId) -> Self {
+    pub(crate) fn new(proto: StrongHandle, schematic: TypeId) -> Self {
         Self(Self::generate(|hasher| {
             Hash::hash(&proto, hasher);
             Hash::hash(&schematic, hasher);
@@ -45,8 +45,8 @@ impl SchematicId {
         Self(self.0)
     }
 
-    fn generate(f: impl FnOnce(&mut AHasher)) -> u64 {
-        let mut hasher = FixedState.build_hasher();
+    fn generate(f: impl FnOnce(&mut DefaultHasher)) -> u64 {
+        let mut hasher = FixedState::build_hasher(DefaultHasher::default());
         f(&mut hasher);
         hasher.finish()
     }

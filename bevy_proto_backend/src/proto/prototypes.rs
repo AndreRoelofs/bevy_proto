@@ -1,6 +1,6 @@
 use std::borrow::Borrow;
 
-use bevy::asset::{AssetServerError, Handle, HandleId, HandleUntyped, LoadState};
+use bevy::asset::{AssetLoaderError, Handle, LoadState, StrongHandle, UntypedHandle};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::{AssetServer, Res, ResMut};
 use std::hash::Hash;
@@ -14,7 +14,7 @@ use crate::registration::ProtoRegistry;
 pub enum ProtoLoadError {
     /// Indicates that the [`AssetServer`] encountered an error.
     #[error(transparent)]
-    AssetServerError(#[from] AssetServerError),
+    AssetLoaderError(#[from] AssetLoaderError),
 }
 
 /// A helper [`SystemParam`] for managing [prototypes].
@@ -65,7 +65,7 @@ impl<'w, T: Prototypical, C: Config<T>> PrototypesMut<'w, T, C> {
     pub fn load_folder<P: Into<PathBuf>>(
         &mut self,
         path: P,
-    ) -> Result<Vec<HandleUntyped>, ProtoLoadError> {
+    ) -> Result<Vec<UntypedHandle>, ProtoLoadError> {
         let path = path.into();
         let handles: Vec<_> = self.asset_server.load_folder(&path)?;
 
@@ -109,11 +109,11 @@ impl<'w, T: Prototypical, C: Config<T>> PrototypesMut<'w, T, C> {
 macro_rules! impl_prototypes {
     ($ident: ident) => {
         impl<'w, T: Prototypical, C: Config<T>> $ident<'w, T, C> {
-            /// Returns the [`LoadState`] for the prototype with the given [`HandleId`].
+            /// Returns the [`LoadState`] for the prototype with the given [`StrongHandle`].
             ///
             /// This method is preferred over [`AssetServer::get_load_state`] as it better
             /// accounts for prototype dependencies and registration.
-            pub fn get_load_state<H: Into<HandleId>>(&self, handle: H) -> LoadState {
+            pub fn get_load_state<H: Into<StrongHandle>>(&self, handle: H) -> LoadState {
                 let handle_id = handle.into();
                 match self.asset_server.get_load_state(handle_id) {
                     LoadState::Loaded => {
@@ -153,7 +153,7 @@ macro_rules! impl_prototypes {
             ///
             /// This method is preferred over [`AssetServer::get_load_state`] as it better
             /// accounts for prototype dependencies and registration.
-            pub fn is_ready_handle<H: Into<HandleId>>(&self, handle: H) -> bool {
+            pub fn is_ready_handle<H: Into<StrongHandle>>(&self, handle: H) -> bool {
                 self.registry.contains_handle(handle)
             }
 

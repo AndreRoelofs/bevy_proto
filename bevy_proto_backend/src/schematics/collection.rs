@@ -1,8 +1,10 @@
 use std::borrow::Cow;
 use std::fmt::{Debug, Formatter};
 
-use bevy::utils::hashbrown::hash_map::{IntoIter, Iter, IterMut};
-use bevy::utils::HashMap;
+use bevy::platform::collections::{
+    HashMap,
+    hash_map::{IntoIter, Iter, IterMut},
+};
 
 use crate::schematics::{DynamicSchematic, Schematic};
 

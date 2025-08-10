@@ -1,4 +1,4 @@
-use bevy::asset::{AssetPath, HandleUntyped};
+use bevy::asset::{AssetPath, UntypedHandle};
 use thiserror::Error;
 
 /// The main error type for [prototype]-related operations.
@@ -20,12 +20,14 @@ pub enum ProtoError {
     ///
     /// [prototype]: crate::proto::Prototypical
     #[error("the prototype with handle {0:?} either doesn't exist or isn't fully loaded")]
-    DoesNotExist(HandleUntyped),
+    DoesNotExist(UntypedHandle),
     /// Indicates that a prototype with the given handle is not registered.
     #[error("the prototype with handle {0:?} is not registered")]
-    NotRegistered(HandleUntyped),
+    NotRegistered(UntypedHandle),
     /// Indicates that a prototype tried to be registered with an existing ID.
-    #[error("attempted to register prototype with ID {id:?} (`{path:?}`), but one already exists with this ID (`{existing:?}`)")]
+    #[error(
+        "attempted to register prototype with ID {id:?} (`{path:?}`), but one already exists with this ID (`{existing:?}`)"
+    )]
     AlreadyExists {
         id: String,
         path: Box<AssetPath<'static>>,

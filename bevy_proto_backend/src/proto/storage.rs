@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 
 use bevy::asset::Handle;
+use bevy::platform::collections::HashMap;
 use bevy::prelude::Resource;
-use bevy::utils::HashMap;
 
 use crate::proto::Prototypical;
 

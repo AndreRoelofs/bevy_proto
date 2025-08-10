@@ -5,12 +5,12 @@ use std::fmt::{Debug, Formatter};
 use std::iter::Rev;
 use std::num::NonZeroUsize;
 
-use bevy::asset::HandleId;
+use bevy::asset::StrongHandle;
 use bevy::ecs::system::Command;
+use bevy::platform::collections::HashMap;
 use bevy::prelude::{AddChild, Entity, World};
-use bevy::utils::HashMap;
-use indexmap::set::Iter;
 use indexmap::IndexSet;
+use indexmap::set::Iter;
 
 use crate::proto::{ProtoInstance, Prototypical};
 use crate::tree::{AccessOp, ChildAccess, EntityAccess, ProtoTree, SiblingAccess};
@@ -294,7 +294,7 @@ pub(crate) struct EntityTreeNode<'a> {
     id: &'a str,
     index: usize,
     entity: Option<Entity>,
-    prototypes: &'a IndexSet<HandleId>,
+    prototypes: &'a IndexSet<StrongHandle>,
 }
 
 impl<'a> EntityTreeNode<'a> {
@@ -310,7 +310,7 @@ impl<'a> EntityTreeNode<'a> {
 
     /// An iterator over this node's prototype and templates,
     /// in the order that they should be applied.
-    pub fn prototypes(&self) -> Rev<Iter<'_, HandleId>> {
+    pub fn prototypes(&self) -> Rev<Iter<'_, StrongHandle>> {
         self.prototypes.iter().rev()
     }
 }

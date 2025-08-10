@@ -1,6 +1,6 @@
 use crate::assets::ProtoAssetEvent;
 use crate::proto::{Config, ProtoError, Prototypical};
-use bevy::asset::{Assets, Handle, HandleId};
+use bevy::asset::{Assets, Handle, StrongHandle};
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::{EventWriter, Res, ResMut};
 
@@ -30,7 +30,7 @@ impl<'w, T: Prototypical, C: Config<T>> RegistryParams<'w, T, C> {
             .ok_or_else(|| ProtoError::DoesNotExist(handle.clone_weak_untyped()))
     }
 
-    pub fn get_strong_handle<H: Into<HandleId>>(&self, handle: H) -> Handle<T> {
+    pub fn get_strong_handle<H: Into<StrongHandle>>(&self, handle: H) -> Handle<T> {
         self.prototypes().get_handle(handle)
     }
 

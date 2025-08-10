@@ -1,6 +1,6 @@
 use std::fmt::{Debug, Formatter};
 
-use bevy::asset::HandleUntyped;
+use bevy::asset::UntypedHandle;
 use indexmap::IndexMap;
 
 use crate::path::ProtoPath;
@@ -20,7 +20,7 @@ use crate::path::ProtoPath;
 /// [prototypes]: crate::proto::Prototypical
 #[derive(Default, Eq, PartialEq)]
 pub struct Templates {
-    templates: IndexMap<ProtoPath, HandleUntyped>,
+    templates: IndexMap<ProtoPath, UntypedHandle>,
 }
 
 impl Templates {
@@ -29,7 +29,7 @@ impl Templates {
     /// The returned handle will be _strong_.
     ///
     /// [path]: ProtoPath
-    pub fn get<K: AsRef<ProtoPath>>(&self, path: K) -> Option<&HandleUntyped> {
+    pub fn get<K: AsRef<ProtoPath>>(&self, path: K) -> Option<&UntypedHandle> {
         self.templates.get(path.as_ref())
     }
 
@@ -43,11 +43,11 @@ impl Templates {
     /// Panics if the given handle is weak.
     ///
     /// [path]: ProtoPath
-    pub fn insert<K: Into<ProtoPath>, V: Into<HandleUntyped>>(
+    pub fn insert<K: Into<ProtoPath>, V: Into<UntypedHandle>>(
         &mut self,
         path: K,
         handle: V,
-    ) -> Option<HandleUntyped> {
+    ) -> Option<UntypedHandle> {
         let handle = handle.into();
         debug_assert!(handle.is_strong(), "template inserted with weak handle");
         self.templates.insert(path.into(), handle)
@@ -58,12 +58,12 @@ impl Templates {
     /// The returned handle will be _strong_.
     ///
     /// [path]: ProtoPath
-    pub fn remove<K: AsRef<ProtoPath>>(&mut self, path: K) -> Option<HandleUntyped> {
+    pub fn remove<K: AsRef<ProtoPath>>(&mut self, path: K) -> Option<UntypedHandle> {
         self.templates.remove(path.as_ref())
     }
 
     /// Iterate over the templates in the order they were inserted.
-    pub fn iter(&self) -> indexmap::map::Iter<'_, ProtoPath, HandleUntyped> {
+    pub fn iter(&self) -> indexmap::map::Iter<'_, ProtoPath, UntypedHandle> {
         self.templates.iter()
     }
 

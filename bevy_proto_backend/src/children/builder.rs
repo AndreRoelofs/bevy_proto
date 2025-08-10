@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use bevy::asset::{AssetIo, Handle, LoadedAsset};
+use bevy::asset::{Handle, LoadedAsset};
 
 use crate::load::{Loader, ProtoLoadContext};
 use crate::path::{ProtoPath, ProtoPathContext};
