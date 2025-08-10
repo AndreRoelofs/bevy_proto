@@ -2,14 +2,13 @@ use std::marker::PhantomData;
 
 use crate::assets::ProtoAssetEvent;
 use bevy::app::{App, Plugin};
-use bevy::asset::AddAsset;
 use bevy::prelude::{FromWorld, Update};
 use parking_lot::Mutex;
 
 use crate::impls;
 use crate::load::{Loader, ProtoAssetLoader};
 use crate::proto::{Config, ProtoStorage, Prototypical};
-use crate::registration::{on_proto_asset_event, ProtoRegistry};
+use crate::registration::{ProtoRegistry, on_proto_asset_event};
 use crate::tree::{AccessOp, ChildAccess, EntityAccess, ProtoEntity};
 
 /// Plugin to add support for the given [prototype] `P`.

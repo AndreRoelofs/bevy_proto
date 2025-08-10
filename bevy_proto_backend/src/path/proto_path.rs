@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 use std::fmt::{Debug, Formatter};
-use std::path::{Path, PathBuf, MAIN_SEPARATOR_STR};
+use std::path::{MAIN_SEPARATOR_STR, Path, PathBuf};
 
-use bevy::asset::{AssetPath, HandleId};
+use bevy::asset::{AssetPath, StrongHandle};
 use path_clean::PathClean;
 
 use crate::path::{PathError, ProtoPathContext};
@@ -197,13 +197,13 @@ impl<'a> From<&'a ProtoPath> for Cow<'a, ProtoPath> {
     }
 }
 
-impl From<ProtoPath> for HandleId {
+impl From<ProtoPath> for StrongHandle {
     fn from(value: ProtoPath) -> Self {
         value.0.get_id().into()
     }
 }
 
-impl From<&ProtoPath> for HandleId {
+impl From<&ProtoPath> for StrongHandle {
     fn from(value: &ProtoPath) -> Self {
         value.0.get_id().into()
     }

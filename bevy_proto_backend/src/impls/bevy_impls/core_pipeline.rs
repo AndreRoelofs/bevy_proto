@@ -6,7 +6,7 @@ use bevy::core_pipeline::fxaa::Fxaa;
 use bevy::core_pipeline::prepass::{DepthPrepass, NormalPrepass};
 use bevy::core_pipeline::tonemapping::{DebandDither, Tonemapping};
 use bevy::prelude::{Camera2d, Camera3d};
-use bevy::reflect::{std_traits::ReflectDefault, Reflect};
+use bevy::reflect::{Reflect, std_traits::ReflectDefault};
 
 use crate::impls::macros::{from_to_default, register_schematic};
 use bevy_proto_derive::impl_external_schematic;

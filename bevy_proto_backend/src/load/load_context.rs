@@ -3,9 +3,9 @@ use std::fmt::{Display, Formatter};
 use std::marker::PhantomData;
 use std::path::Path;
 
-use bevy::asset::{Asset, AssetIo, AssetPath, HandleId, LoadContext, LoadedAsset};
+use bevy::asset::{Asset, AssetIo, AssetPath, LoadContext, LoadedAsset, StrongHandle};
 use bevy::prelude::Handle;
-use bevy::reflect::TypeRegistryInternal;
+use bevy::reflect::TypeRegistry;
 
 use crate::children::ProtoChildBuilder;
 use crate::deps::DependenciesBuilder;
@@ -18,7 +18,7 @@ use crate::schematics::SchematicId;
 ///
 /// [prototype]: Prototypical
 pub struct ProtoLoadContext<'a, 'ctx, T: Prototypical, L: Loader<T>> {
-    registry: &'a TypeRegistryInternal,
+    registry: &'a TypeRegistry,
     loader: &'a L,
     load_context: Option<&'a mut LoadContext<'ctx>>,
     child_paths: Vec<AssetPath<'static>>,
@@ -28,7 +28,7 @@ pub struct ProtoLoadContext<'a, 'ctx, T: Prototypical, L: Loader<T>> {
 
 impl<'a, 'ctx, T: Prototypical, L: Loader<T>> ProtoLoadContext<'a, 'ctx, T, L> {
     pub(crate) fn new(
-        registry: &'a TypeRegistryInternal,
+        registry: &'a TypeRegistry,
         loader: &'a L,
         load_context: &'a mut LoadContext<'ctx>,
     ) -> Self {
@@ -43,12 +43,12 @@ impl<'a, 'ctx, T: Prototypical, L: Loader<T>> ProtoLoadContext<'a, 'ctx, T, L> {
     }
 
     /// Bevy's type registry.
-    pub fn registry(&self) -> &'a TypeRegistryInternal {
+    pub fn registry(&self) -> &'a TypeRegistry {
         self.registry
     }
 
     /// Get a strong [`Handle`] for a given asset.
-    pub fn get_handle<I: Into<HandleId>, A: Asset>(&self, handle: I) -> Handle<A> {
+    pub fn get_handle<I: Into<StrongHandle>, A: Asset>(&self, handle: I) -> Handle<A> {
         self.load_context.as_ref().unwrap().get_handle(handle)
     }
 

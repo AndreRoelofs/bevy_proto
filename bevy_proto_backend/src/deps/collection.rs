@@ -1,20 +1,19 @@
 use std::fmt::{Debug, Formatter};
 
-use bevy::asset::{Asset, AssetPath, Handle, HandleUntyped, LoadContext, LoadedAsset};
-use bevy::utils::hashbrown::hash_map::Iter;
-use bevy::utils::HashMap;
+use bevy::asset::{Asset, AssetPath, Handle, LoadContext, LoadedAsset, UntypedHandle};
+use bevy::platform::collections::{HashMap, hash_map::Iter};
 
 /// A collection of dependencies for a [prototype].
 ///
 /// [prototype]: crate::proto::Prototypical
 #[derive(Default)]
 pub struct Dependencies {
-    deps: HashMap<AssetPath<'static>, HandleUntyped>,
+    deps: HashMap<AssetPath<'static>, UntypedHandle>,
 }
 
 impl Dependencies {
     /// Get a reference to a dependency's strong handle.
-    pub fn get<P: Into<AssetPath<'static>>>(&self, path: P) -> Option<&HandleUntyped> {
+    pub fn get<P: Into<AssetPath<'static>>>(&self, path: P) -> Option<&UntypedHandle> {
         let path = path.into();
         self.deps.get(&path)
     }
@@ -24,11 +23,11 @@ impl Dependencies {
     /// # Panics
     ///
     /// This method panics if the given handle is weak.
-    pub fn insert<P: Into<AssetPath<'static>>, H: Into<HandleUntyped>>(
+    pub fn insert<P: Into<AssetPath<'static>>, H: Into<UntypedHandle>>(
         &mut self,
         path: P,
         handle: H,
-    ) -> Option<HandleUntyped> {
+    ) -> Option<UntypedHandle> {
         let handle = handle.into();
         debug_assert!(handle.is_strong(), "dependency inserted with weak handle");
 
@@ -41,7 +40,7 @@ impl Dependencies {
     }
 
     /// Returns an iterator over the dependencies.
-    pub fn iter(&self) -> Iter<'_, AssetPath<'static>, HandleUntyped> {
+    pub fn iter(&self) -> Iter<'_, AssetPath<'static>, UntypedHandle> {
         self.deps.iter()
     }
 
@@ -66,7 +65,7 @@ impl Debug for Dependencies {
 
 /// Builder used to construct [`Dependencies`].
 pub struct DependenciesBuilder<'a, 'ctx> {
-    deps: HashMap<AssetPath<'static>, HandleUntyped>,
+    deps: HashMap<AssetPath<'static>, UntypedHandle>,
     ctx: &'a mut LoadContext<'ctx>,
 }
 

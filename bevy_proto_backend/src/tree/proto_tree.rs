@@ -1,8 +1,8 @@
 use std::fmt::{Debug, Formatter};
 
-use bevy::asset::{Handle, HandleId};
+use bevy::asset::{Handle, StrongHandle};
+use bevy::platform::collections::HashMap;
 use bevy::prelude::{Entity, World};
-use bevy::utils::HashMap;
 use indexmap::IndexSet;
 
 use crate::children::MergeKey;
@@ -24,13 +24,13 @@ pub(crate) struct ProtoTree<T: Prototypical> {
     /// [ID]: Prototypical::Id
     id_str: String,
     /// The asset handle ID of this prototype.
-    handle: HandleId,
+    handle: StrongHandle,
     /// Whether or not this tree requires an entity to be spawned
     requires_entity: bool,
     /// The set of template prototypes, in their reverse-application order.
     ///
     /// The first entry in the set should be this prototype itself.
-    prototypes: IndexSet<HandleId>,
+    prototypes: IndexSet<StrongHandle>,
     /// The merge key of this prototype (if any).
     ///
     /// This is only applicable to child prototypes that define a [merge key].
@@ -63,7 +63,7 @@ impl<T: Prototypical> ProtoTree<T> {
         &self.id_str
     }
 
-    pub fn handle(&self) -> HandleId {
+    pub fn handle(&self) -> StrongHandle {
         self.handle
     }
 
@@ -103,7 +103,7 @@ impl<T: Prototypical> ProtoTree<T> {
     }
 
     /// The set of prototypes for this tree (in reverse-application order).
-    pub fn prototypes(&self) -> &IndexSet<HandleId> {
+    pub fn prototypes(&self) -> &IndexSet<StrongHandle> {
         &self.prototypes
     }
 

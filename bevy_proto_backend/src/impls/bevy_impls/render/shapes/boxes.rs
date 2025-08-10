@@ -1,6 +1,6 @@
 use bevy::math::Vec3;
+use bevy::prelude::*;
 use bevy::reflect::Reflect;
-use bevy::render::mesh::shape::Box;
 
 /// The schematic input type for [`Box`].
 #[derive(Reflect)]

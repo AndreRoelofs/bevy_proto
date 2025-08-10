@@ -1,10 +1,10 @@
-use std::marker::PhantomData;
-use std::sync::Arc;
-
-use bevy::asset::{AssetLoader, AssetPath, BoxedFuture, LoadContext, LoadedAsset};
+use bevy::asset::{AssetLoader, AssetPath, LoadContext, LoadedAsset};
 use bevy::ecs::reflect::AppTypeRegistry;
 use bevy::prelude::{Handle, World};
+use bevy::tasks::BoxedFuture;
 use parking_lot::RwLock;
+use std::marker::PhantomData;
+use std::sync::Arc;
 
 use crate::load::{Loader, ProtoLoadContext};
 use crate::proto::{Config, Prototypical};
@@ -32,17 +32,22 @@ impl<T: Prototypical, L: Loader<T>, C: Config<T>> ProtoAssetLoader<T, L, C> {
 }
 
 impl<T: Prototypical, L: Loader<T>, C: Config<T>> AssetLoader for ProtoAssetLoader<T, L, C> {
-    fn load<'a>(
-        &'a self,
-        bytes: &'a [u8],
-        load_context: &'a mut LoadContext,
-    ) -> BoxedFuture<'a, anyhow::Result<(), anyhow::Error>> {
+    type Asset = T;
+    type Settings = ();
+    type Error = anyhow::Error;
+
+    fn load(
+        &self,
+        reader: &mut dyn bevy::asset::io::Reader,
+        settings: &Self::Settings,
+        load_context: &mut LoadContext,
+    ) -> BoxedFuture<anyhow::Result<T, anyhow::Error>> {
         Box::pin(async {
             let registry = self.registry.read();
             let mut ctx = ProtoLoadContext::<T, L>::new(&registry, &self.loader, load_context);
 
             // 1. Deserialize the prototype
-            let prototype = L::deserialize(bytes, &mut ctx)?;
+            let prototype = L::deserialize(reader, &mut ctx)?;
             let (prototype, _, mut dependency_paths) = ctx.preprocess_proto(prototype)?;
             dependency_paths.append(ctx.child_paths_mut());
 

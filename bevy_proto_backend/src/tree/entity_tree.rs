@@ -6,9 +6,10 @@ use std::iter::Rev;
 use std::num::NonZeroUsize;
 
 use bevy::asset::StrongHandle;
+use bevy::ecs::relationship::RelationshipSourceCollection;
 use bevy::ecs::system::Command;
 use bevy::platform::collections::HashMap;
-use bevy::prelude::{AddChild, Entity, World};
+use bevy::prelude::{Entity, World};
 use indexmap::IndexSet;
 use indexmap::set::Iter;
 
@@ -199,13 +200,7 @@ impl<'a> EntityTree<'a> {
 
         let entity = world.spawn(instance).id();
         if let Some(parent) = parent {
-            Command::apply(
-                AddChild {
-                    parent,
-                    child: entity,
-                },
-                world,
-            );
+            world.entity_mut(parent).add_child(entity);
         }
         entity
     }
